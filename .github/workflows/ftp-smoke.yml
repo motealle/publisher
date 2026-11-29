@@ -1,0 +1,44 @@
+name: FTP smoke
+on:
+  push:
+    paths: ['.github/workflows/ftp-smoke.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ftp-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASS: ${{ secrets.FTP_PASS }}
+      FTP_ROOT: ${{ vars.FTP_ROOT }}
+    steps:
+      - name: Verify FTP login and directory access
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import ftplib, os, ssl, sys
+          from urllib.parse import urlsplit
+          try:
+              value = os.environ['FTP_SERVER'].strip()
+              url = urlsplit(value if '://' in value else 'ftp://' + value)
+              if url.scheme not in ('ftp', 'ftps') or not url.hostname:
+                  raise ValueError()
+              client = ftplib.FTP_TLS(context=ssl.create_default_context()) if url.scheme == 'ftps' else ftplib.FTP()
+              with client as ftp:
+                  ftp.connect(url.hostname, url.port or 21, timeout=20)
+                  print('Connected')
+                  ftp.login(os.environ['FTP_USER'], os.environ['FTP_PASS'])
+                  print('Authenticated')
+                  if url.scheme == 'ftps':
+                      ftp.prot_p()
+                  root = os.environ.get('FTP_ROOT') or url.path
+                  if root:
+                      ftp.cwd(root)
+                  ftp.retrlines('LIST', lambda line: None)
+                  print('Directory listing succeeded')
+          except Exception as exc:
+              print('FTP smoke failed: ' + type(exc).__name__, file=sys.stderr)
+              sys.exit(1)
+          PY
