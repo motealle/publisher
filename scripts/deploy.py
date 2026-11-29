@@ -144,6 +144,13 @@ def main():
         for folder in ('t', 'api', 'app'):
             ensure_directory(ftp, folder)
         snapshot(ftp, version)
+        attestation = os.environ.get('PUBLISHER_ATTESTATION')
+        if attestation:
+            signature = f't/{version}.sigstore.json'
+            entries = {name.rsplit('/', 1)[-1] for name in ftp.nlst('t')}
+            if signature.rsplit('/', 1)[-1] not in entries:
+                atomic_upload(ftp, signature, Path(attestation).read_bytes())
+                print('Signed release attestation uploaded and read back.')
         for path in ('api/.htaccess', 'api/workflow.json', 'api/index.php', 'app/index.html',
                      't/index.html', 'release.json', 'index.html'):
             atomic_upload(ftp, path, (ROOT / path).read_bytes())

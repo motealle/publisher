@@ -13,25 +13,29 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 6
-    env:
-      FTP_SERVER: ${{ secrets.FTP_SERVER }}
-      FTP_USER: ${{ secrets.FTP_USER }}
-      FTP_PASS: ${{ secrets.FTP_PASS }}
-      FTP_ROOT: ${{ vars.FTP_ROOT }}
-      PUBLISHER_URL: ${{ vars.PUBLISHER_URL }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/checkout@v4
       - name: Validate source and prepare optional admin configuration
+        id: release
         env:
           PUBLISHER_ADMIN_PASSWORD: ${{ secrets.PUBLISHER_ADMIN_PASSWORD }}
         shell: bash
         run: |
           php -l public/api/index.php
-          node --check public/t/00/app.js
+          version=$(node -p "require('./public/release.json').version")
+          [[ "$version" =~ ^[0-9]{2}$ ]] || exit 1
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          export CHAPRAH_VERSION="$version"
+          node --check "public/t/$version/app.js"
           node --input-type=module - <<'JS'
           import assert from 'node:assert/strict'
           import fs from 'node:fs'
-          import { stages, parallel, eligible } from './public/t/00/model.js'
+          const { stages, parallel, eligible } = await import('./public/t/' + process.env.CHAPRAH_VERSION + '/model.js')
           assert.deepEqual(JSON.parse(fs.readFileSync('public/api/workflow.json')), {stages, parallel, eligible})
           JS
           if [[ -n "$PUBLISHER_ADMIN_PASSWORD" ]]; then
@@ -48,5 +52,17 @@ jobs:
             ' > "$config"
             echo "PUBLISHER_ADMIN_CONFIG=$config" >> "$GITHUB_ENV"
           fi
+      - name: Sign the snapshot manifest
+        id: signature
+        uses: actions/attest@v4
+        with:
+          subject-path: public/t/${{ steps.release.outputs.version }}/SHA256SUMS
       - name: Publish immutable release and check uploaded files
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+          FTP_ROOT: ${{ vars.FTP_ROOT }}
+          PUBLISHER_URL: ${{ vars.PUBLISHER_URL }}
+          PUBLISHER_ATTESTATION: ${{ steps.signature.outputs.bundle-path }}
         run: python3 scripts/deploy.py
