@@ -1,0 +1,52 @@
+name: Publish Chaprah over FTP
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'scripts/deploy.py', '.github/workflows/publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publisher-host
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASS: ${{ secrets.FTP_PASS }}
+      FTP_ROOT: ${{ vars.FTP_ROOT }}
+      PUBLISHER_URL: ${{ vars.PUBLISHER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source and prepare optional admin configuration
+        env:
+          PUBLISHER_ADMIN_PASSWORD: ${{ secrets.PUBLISHER_ADMIN_PASSWORD }}
+        shell: bash
+        run: |
+          php -l public/api/index.php
+          node --check public/t/00/app.js
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict'
+          import fs from 'node:fs'
+          import { stages, parallel, eligible } from './public/t/00/model.js'
+          assert.deepEqual(JSON.parse(fs.readFileSync('public/api/workflow.json')), {stages, parallel, eligible})
+          JS
+          if [[ -n "$PUBLISHER_ADMIN_PASSWORD" ]]; then
+            umask 077
+            config=$(mktemp)
+            php -r '
+              $password = getenv("PUBLISHER_ADMIN_PASSWORD");
+              if (strlen($password) < 16 || strlen($password) > 72 || str_contains($password, "\0")) {
+                  fwrite(STDERR, "PUBLISHER_ADMIN_PASSWORD must contain 16 to 72 bytes.\n");
+                  exit(1);
+              }
+              $hash = password_hash($password, PASSWORD_DEFAULT);
+              echo "<?php\nif (!defined(\"PUBLISHER_INTERNAL\")) { http_response_code(404); exit; }\nreturn " . var_export($hash, true) . ";\n";
+            ' > "$config"
+            echo "PUBLISHER_ADMIN_CONFIG=$config" >> "$GITHUB_ENV"
+          fi
+      - name: Publish immutable release and check uploaded files
+        run: python3 scripts/deploy.py

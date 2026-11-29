@@ -1,0 +1,125 @@
+{
+  "stages": {
+    "received": [
+      "دریافت کتاب",
+      "review"
+    ],
+    "review": [
+      "ارزیابی اولیه",
+      "edit",
+      "author"
+    ],
+    "author": [
+      "نزد مؤلف",
+      "recheck"
+    ],
+    "recheck": [
+      "ارزیابی مجدد",
+      "edit",
+      "repair",
+      "author"
+    ],
+    "repair": [
+      "ترمیم متن",
+      "recheck",
+      "edit",
+      "author"
+    ],
+    "edit": [
+      "ویرایش",
+      "editCheck"
+    ],
+    "editCheck": [
+      "کنترل ویرایش",
+      "layout",
+      "edit",
+      "authorEdit"
+    ],
+    "authorEdit": [
+      "اصلاح مؤلف پس از ویرایش",
+      "editReturn"
+    ],
+    "editReturn": [
+      "دریافت مجدد ویرایش",
+      "editCheck",
+      "edit"
+    ],
+    "layout": [
+      "صفحه‌آرایی",
+      "layoutCheck"
+    ],
+    "layoutCheck": [
+      "کنترل صفحه‌آرایی",
+      "proof",
+      "layout"
+    ],
+    "proof": [
+      "نمونه‌خوانی نسخهٔ کاغذی",
+      "proofCheck"
+    ],
+    "proofCheck": [
+      "کنترل نمونه‌خوانی",
+      "applyProof",
+      "proof"
+    ],
+    "applyProof": [
+      "اعمال اصلاحات نمونه",
+      "mock",
+      "proofCheck"
+    ],
+    "mock": [
+      "چاپ ماکت",
+      "mockCheck"
+    ],
+    "mockCheck": [
+      "کنترل ماکت",
+      "applyMock",
+      "pdf"
+    ],
+    "applyMock": [
+      "اصلاحات ماکت",
+      "pdf",
+      "mock"
+    ],
+    "pdf": [
+      "پی‌دی‌اف نهایی",
+      "printCheck"
+    ],
+    "printCheck": [
+      "کنترل چاپ",
+      "sent",
+      "pdf",
+      "mock"
+    ],
+    "sent": [
+      "ارسال به چاپخانه"
+    ]
+  },
+  "parallel": {
+    "permit": [
+      "درخواست نشده",
+      "ارسال به ارشاد",
+      "نیازمند اصلاح",
+      "مجوز صادر شد"
+    ],
+    "cover": [
+      "درخواست نشده",
+      "در حال طراحی",
+      "در حال بازبینی",
+      "جلد تأیید شد"
+    ]
+  },
+  "eligible": [
+    "layout",
+    "layoutCheck",
+    "proof",
+    "proofCheck",
+    "applyProof",
+    "mock",
+    "mockCheck",
+    "applyMock",
+    "pdf",
+    "printCheck",
+    "sent"
+  ]
+}

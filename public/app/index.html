@@ -1,0 +1,33 @@
+<!doctype html><html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101016"><meta name="description" content="میز کار انتشارات برای مدیریت تولید کتاب"><title>چاپ‌راه | میز نشر</title><link rel="stylesheet" href="../t/00/style.css"><script type="module" src="../t/00/app.js"></script></head>
+<body>
+<header class="topbar"><div class="top-inner">
+  <a class="brand" href="/" aria-label="معرفی چاپ‌راه"><span class="brand-icon" data-icon="book"></span><span>چاپ‌راه<small>فضای کار انتشارات</small></span></a>
+  <nav aria-label="نمای کار"><button type="button" class="nav-button selected" data-view="board"><span data-icon="board"></span>تابلوی نشر</button><button type="button" class="nav-button" data-view="list"><span data-icon="list"></span>فهرست کتاب‌ها</button></nav>
+  <div class="version"><span class="live-dot"></span><span id="mode-label">نسخهٔ آزمایشی ۰۰</span></div>
+  <button class="icon-button" id="account" aria-label="خروج" hidden data-icon="logout"></button>
+</div></header>
+<main class="shell">
+  <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="kicker"><span></span> میز کار نشر</p><h1 id="hero-title">از دست‌نوشته تا چاپ</h1><p>همهٔ کتاب‌ها، هر کدام در گام درست.</p><button class="primary" id="new-book"><span data-icon="plus"></span> ثبت کتاب</button></div></section>
+  <div class="metrics" id="metrics" aria-label="وضعیت گردش کار"></div>
+  <section class="workspace" aria-labelledby="workspace-title">
+    <div class="workspace-head"><div><h2 id="workspace-title">تابلوی تولید کتاب</h2><p id="workspace-help">کارت را بکشید یا روی آن بزنید تا مرحلهٔ بعدی را انتخاب کنید.</p></div><div class="tools">
+      <label class="search"><span data-icon="search"></span><input id="search" type="search" aria-label="جست‌وجوی کتاب یا مؤلف" placeholder="جست‌وجوی کتاب یا مؤلف"></label>
+      <label class="filters"><span data-icon="filter"></span><select id="filter" aria-label="فیلتر کتاب‌ها"><option value="all">همهٔ کتاب‌ها</option><option value="waiting">نزد مؤلف</option><option value="permit">پیگیری مجوز</option><option value="cover">پیگیری جلد</option><option value="urgent">فوری</option><option value="late">موعد گذشته</option></select></label>
+    </div></div>
+    <div class="phase-row"><div id="phases" class="phases" aria-label="بخش‌های چرخه نشر"></div><span id="shown" class="count"></span></div>
+    <div class="board" id="board"></div>
+  </section>
+  <footer><a href="/">معرفی چاپ‌راه</a><a href="/t/">آرشیو نسخه‌ها</a><span id="footer-mode">داده‌های آزمایشی در همین مرورگر ذخیره می‌شوند.</span></footer>
+</main>
+<dialog id="editor" aria-labelledby="edit-heading"><form id="book-form">
+  <div class="dialog-head"><h2 id="edit-heading"></h2><button type="button" class="icon-button" id="close-editor" aria-label="بستن" data-icon="close"></button></div>
+  <div id="book-fields"></div><p class="form-error" id="form-error" role="alert"></p>
+  <div class="dialog-actions"><button class="primary" type="submit">ذخیرهٔ کتاب</button><button class="secondary" type="button" id="cancel-editor">انصراف</button></div>
+</form></dialog>
+<dialog id="login" aria-labelledby="login-heading"><form id="login-form">
+  <h2 id="login-heading">ورود به میز نشر</h2><p>گذرواژهٔ فضای کار را وارد کنید.</p><label>گذرواژه<input id="password" type="password" autocomplete="current-password" required></label>
+  <p class="form-error" id="login-error" role="alert"></p><div class="dialog-actions"><button class="primary" type="submit">ورود</button><a class="secondary" href="../t/00/">نمایش آزمایشی</a></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</body></html>

@@ -1,0 +1,8 @@
+{
+  "app": "ir.motealle.publisher",
+  "name": "چاپ‌راه",
+  "version": "00",
+  "snapshot": "/t/00/",
+  "integrity": "/t/00/SHA256SUMS",
+  "source": "https://github.com/motealle/publisher"
+}
