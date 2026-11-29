@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+ini_set('display_errors', '0');
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -71,9 +73,10 @@ try {
 
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
+    session_save_path($private);
     session_name('chaprah_session');
     session_set_cookie_params(['path' => '/', 'secure' => $tls, 'httponly' => true, 'samesite' => 'Strict']);
-    session_start();
+    if (!session_start()) throw new RuntimeException('Session unavailable');
 
     $action = $_GET['action'] ?? 'load';
     $method = $_SERVER['REQUEST_METHOD'];
