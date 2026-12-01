@@ -27,16 +27,24 @@ jobs:
         shell: bash
         run: |
           php -l public/api/index.php
+          php -l public/api/v01.php
           version=$(node -p "require('./public/release.json').version")
           [[ "$version" =~ ^[0-9]{2}$ ]] || exit 1
           echo "version=$version" >> "$GITHUB_OUTPUT"
           export CHAPRAH_VERSION="$version"
           node --check "public/t/$version/app.js"
+          if [[ -f "scripts/test-$version.mjs" ]]; then node "scripts/test-$version.mjs"; fi
           node --input-type=module - <<'JS'
           import assert from 'node:assert/strict'
           import fs from 'node:fs'
-          const { stages, parallel, eligible } = await import('./public/t/' + process.env.CHAPRAH_VERSION + '/model.js')
-          assert.deepEqual(JSON.parse(fs.readFileSync('public/api/workflow.json')), {stages, parallel, eligible})
+          const folder = './public/t/' + process.env.CHAPRAH_VERSION + '/'
+          const model = await import(folder + 'model.js')
+          if (model.validateProfile) {
+            for (const profile of JSON.parse(fs.readFileSync(folder + 'catalog.json'))) model.validateProfile(profile)
+          } else {
+            const { stages, parallel, eligible } = model
+            assert.deepEqual(JSON.parse(fs.readFileSync('public/api/workflow.json')), {stages, parallel, eligible})
+          }
           JS
           if [[ -n "$PUBLISHER_ADMIN_PASSWORD" ]]; then
             umask 077

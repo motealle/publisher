@@ -1,30 +1,43 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111116">
-<meta name="description" content="چاپ‌راه، میز کار آنلاین انتشارات برای مدیریت گردش کار تولید کتاب از دریافت دست‌نوشته تا ارسال به چاپخانه.">
-<title>چاپ‌راه | از دست‌نوشته تا چاپ</title>
-<link rel="stylesheet" href="./t/00/style.css">
-<style>
-.landing{width:min(100% - 48px,1120px);margin:auto}.site-top{display:flex;justify-content:space-between;align-items:center;padding:19px 0}.muted-link{color:#b4a9c1;font-size:13px}.intro{padding-top:16px}.intro .hero{min-height:340px}.intro h1{font-size:clamp(36px,5vw,65px)}.cta{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}.intro .cta .primary{margin:0}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:14px 0 35px}.features article{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:13px}.features h2{font-size:17px;color:#eee2ff}.features p,.caption{font-size:14px;color:var(--muted);margin-top:5px}.showcase{margin-bottom:34px}.showcase header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.showcase h2{font-size:25px}.showcase img{display:block;width:100%;height:auto;background:var(--panel);border:1px solid #514267;border-radius:13px}.showcase figure{margin:0}.intro p:not(.kicker){max-width:410px}@media(max-width:650px){.landing{width:calc(100% - 26px)}.features{grid-template-columns:1fr}.intro .hero{min-height:285px}.showcase h2{font-size:21px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <meta name="description" content="چاپ‌راه، میز کار تولید نشر از دریافت اثر تا ارسال به چاپخانه.">
+  <title>چاپ‌راه | میز کار تولید نشر</title>
+  <link rel="stylesheet" href="./t/01/style.css">
+  <style>
+    .landing{width:min(calc(100% - 32px),1120px);margin:auto}
+    .site-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0}
+    .site-head>a:last-child{font-size:13px;color:var(--muted)}
+    .landing .intro{min-height:290px;align-items:center}
+    .landing .intro-text{max-width:520px}
+    .landing .actions{margin-top:17px}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+    .features article,.preview{padding:14px}
+    .features h2{font-size:17px}
+    .features p,.preview p{font-size:14px;color:var(--muted)}
+    .preview img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+    @media(max-width:650px){.features{grid-template-columns:1fr}.landing .intro{min-height:250px}.landing .intro-text{align-self:center}}
+  </style>
 </head>
 <body>
-<div class="landing">
-<header class="site-top"><a class="brand" href="./">چاپ‌راه<small>فضای کار انتشارات</small></a><a class="muted-link" href="./t/">آرشیو نسخه‌های آزمایشی</a></header>
-<main>
-<section class="intro"><div class="hero"><div class="hero-copy"><p class="kicker"><span></span> میز کار تولید کتاب</p><h1>از دست‌نوشته تا چاپ</h1><p>با یک نگاه ببینید هر کتاب کجای کار است. روی کارت بزنید یا آن را بکشید تا مرحلهٔ بعد را ثبت کنید.</p><div class="cta"><a class="primary" href="./t/00/">آزمایش نسخهٔ ۰۰</a><a class="secondary" href="./app/">ورود به میز نشر</a></div></div></div></section>
-<div class="features">
-  <article><h2>چرخهٔ کامل تولید</h2><p>دریافت، ارزیابی، ویرایش، صفحه‌آرایی، نمونه‌خوانی، ماکت و کنترل چاپ در یک تابلو.</p></article>
-  <article><h2>پیگیری هم‌زمان</h2><p>درحالی‌که متن آمادهٔ چاپ می‌شود، وضعیت مجوز ارشاد و طراحی جلد را جداگانه دنبال کنید.</p></article>
-  <article><h2>سابقهٔ هر کتاب</h2><p>موعد، مسئول پیگیری، یادداشت و رفت‌وبرگشت‌های کتاب را در پروندهٔ آن ببینید.</p></article>
-</div>
-<section class="showcase"><header><div><h2>نمای نسخهٔ آزمایشی ۰۰</h2><p class="caption">تابلوی دریافت و ارزیابی با داده‌های نمونه</p></div><a class="secondary" href="./t/00/">باز کردن نسخه</a></header>
-<figure><a href="./t/00/"><img src="./t/00/assets/screenshot.webp" width="1440" height="940" alt="نمای دسکتاپ چاپ‌راه، شامل ستون‌های دریافت، ارزیابی، انتظار مؤلف، ارزیابی مجدد و ترمیم متن"></a></figure></section>
-</main>
-<footer><a href="./t/">همهٔ نسخه‌ها</a><a href="./release.json">شناسنامهٔ انتشار</a><span>چاپ‌راه</span></footer>
-</div>
+  <div class="landing">
+    <header class="site-head"><a class="brand" href="./"><img src="./app/icon-192.png" width="38" height="38" class="mark" alt="">چاپ‌راه</a><a href="./t/">آرشیو نسخه‌ها</a></header>
+    <main>
+      <section class="intro"><div class="intro-text"><p class="eyebrow">مدیریت تولید نشر</p><h1>از دریافت اثر تا تحویل چاپ</h1><p>کتاب‌ها، مسئول هر مرحله و موعد اقدام بعدی یک‌جا دیده می‌شوند. هر ناشر می‌تواند الگوی تولید خودش را بسازد.</p>
+      <div class="actions"><a class="button primary" href="./t/01/">آزمایش نسخهٔ ۰۱</a><a class="button soft" href="./app/">ورود به میز نشر</a><a class="button soft" href="./t/01/Chaprah-01.apk">دریافت اندروید</a></div></div></section>
+      <section class="features" aria-label="قابلیت‌ها">
+        <article class="surface"><h2>الگوهای نشر</h2><p>مسیر کتاب فردا یا الگوی اختصاصی هر انتشارات را از یک فرایند پایه بسازید.</p></article>
+        <article class="surface"><h2>میز تولید</h2><p>خط‌های کاری، مهلت‌ها و وضعیت جلد و مجوز را کنار گردش متن دنبال کنید.</p></article>
+        <article class="surface"><h2>گزارش تولید</h2><p>موعدهای گذشته و معطلی هر مرحله را ببینید و خروجی فیلترشده بگیرید.</p></article>
+      </section>
+      <section class="surface preview"><div class="work-head"><div><h2>نمای نسخهٔ ۰۱</h2><p>میز تولید کتاب فردا با داده‌های نمونه</p></div><a class="button soft" href="./t/01/">باز کردن نسخه</a></div>
+        <a href="./t/01/"><img src="./t/01/assets/screenshot.webp" width="1440" height="960" alt="میز تولید چاپ‌راه، با مرحله، مسئول و موعد کتاب‌ها"></a>
+      </section>
+    </main>
+    <footer class="foot"><a href="./t/">همهٔ نسخه‌ها</a><a href="./release.json">شناسنامهٔ انتشار</a></footer>
+  </div>
 </body>
 </html>

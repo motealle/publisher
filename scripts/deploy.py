@@ -110,7 +110,7 @@ def snapshot(ftp, version):
 
 
 def verify_web(url, version):
-    for path in ('index.html', 't/index.html', f't/{version}/index.html', f't/{version}/SHA256SUMS'):
+    for path in ('index.html', 't/index.html', 'eitaa/index.html', 'app/index.html', f't/{version}/index.html', f't/{version}/SHA256SUMS'):
         with urlopen(url + '/' + path, timeout=7) as response:
             if response.read() != (ROOT / path).read_bytes():
                 return False
@@ -141,7 +141,7 @@ def main():
                 if is_directory(ftp, candidate):
                     ftp.cwd(candidate)
                     break
-        for folder in ('t', 'api', 'app'):
+        for folder in ('t', 'api', 'app', 'eitaa'):
             ensure_directory(ftp, folder)
         snapshot(ftp, version)
         attestation = os.environ.get('PUBLISHER_ATTESTATION')
@@ -151,7 +151,8 @@ def main():
             if signature.rsplit('/', 1)[-1] not in entries:
                 atomic_upload(ftp, signature, Path(attestation).read_bytes())
                 print('Signed release attestation uploaded and read back.')
-        for path in ('api/.htaccess', 'api/workflow.json', 'api/index.php', 'app/index.html',
+        for path in ('api/.htaccess', 'api/.user.ini', 'api/workflow.json', 'api/index.php', 'api/v01.php', 'app/manifest.webmanifest', 'app/icon-192.png', 'app/icon-512.png',
+                     'app/sw.js', 'app/index.html', 'eitaa/index.html',
                      't/index.html', 'release.json', 'index.html'):
             atomic_upload(ftp, path, (ROOT / path).read_bytes())
         admin_config = os.environ.get('PUBLISHER_ADMIN_CONFIG')
