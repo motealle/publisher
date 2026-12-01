@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {date,isoFromPersian,validateProfile,makeBook,seed,filteredBooks,report} from '../public/t/01/model.js'
+const {version} = JSON.parse(fs.readFileSync(new URL('../public/release.json',import.meta.url)))
+const {date,isoFromPersian,validateProfile,makeBook,seed,filteredBooks,report} = await import('../public/t/' + version + '/model.js')
 
-const catalog = JSON.parse(fs.readFileSync(new URL('../public/t/01/catalog.json',import.meta.url)))
+const catalog = JSON.parse(fs.readFileSync(new URL('../public/t/' + version + '/catalog.json',import.meta.url)))
 for (const flow of catalog) validateProfile(flow)
 assert.equal(isoFromPersian('۱۴۰۵/۰۹/۱۰'),'2026-12-01')
 assert.equal(date('2026-12-01'),'۱۴۰۵/۰۹/۱۰')
@@ -29,4 +30,4 @@ assert.equal(submitted.checks[0].checkedBy,'مدیر')
 
 const waiting = space.books.find((book) => book.stage === 'author')
 assert.throws(() => makeBook({...waiting,moveNote:'',reason:''},waiting,flow,'مدیر'),/دلیل پیگیری/)
-console.log('Version 01 publishing model checks passed.')
+console.log('Publishing model checks passed.')

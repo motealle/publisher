@@ -33,7 +33,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           export CHAPRAH_VERSION="$version"
           node --check "public/t/$version/app.js"
-          if [[ -f "scripts/test-$version.mjs" ]]; then node "scripts/test-$version.mjs"; fi
+          if [[ -f "public/t/$version/catalog.json" ]]; then node scripts/test-publisher.mjs; fi
           node --input-type=module - <<'JS'
           import assert from 'node:assert/strict'
           import fs from 'node:fs'

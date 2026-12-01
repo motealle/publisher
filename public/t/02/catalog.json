@@ -1,0 +1,45 @@
+[
+  {
+    "id": "standard", "version": 1, "name": "نشر استاندارد", "requirePermit": true, "requireCover": true,
+    "stages": [
+      {"id":"intake","name":"دریافت اثر","phase":"دریافت و ارزیابی","role":"دبیر نشر","days":1,"next":["review"]},
+      {"id":"review","name":"ارزیابی اثر","phase":"دریافت و ارزیابی","role":"ارزیاب","days":5,"next":["edit","author"]},
+      {"id":"author","name":"اصلاح نزد مؤلف","phase":"دریافت و ارزیابی","role":"مؤلف","days":10,"next":["recheck"]},
+      {"id":"recheck","name":"ارزیابی مجدد و ترمیم","phase":"دریافت و ارزیابی","role":"ارزیاب","days":4,"next":["edit","author"]},
+      {"id":"edit","name":"ویرایش","phase":"آماده‌سازی متن","role":"ویراستار","days":7,"next":["editcheck"]},
+      {"id":"editcheck","name":"کنترل ویرایش","phase":"آماده‌سازی متن","role":"دبیر نشر","days":3,"next":["layout","edit","author2"]},
+      {"id":"author2","name":"بازگشت به مؤلف","phase":"آماده‌سازی متن","role":"مؤلف","days":7,"next":["editcheck"]},
+      {"id":"layout","name":"صفحه‌آرایی","phase":"آماده‌سازی چاپ","role":"صفحه‌آرا","days":7,"parallel":true,"next":["proof"]},
+      {"id":"proof","name":"نمونه‌خوانی و اصلاح","phase":"آماده‌سازی چاپ","role":"نمونه‌خوان","days":5,"next":["mock","layout"]},
+      {"id":"mock","name":"ماکت و کنترل ماکت","phase":"آماده‌سازی چاپ","role":"ناظر تولید","days":4,"next":["final","proof"]},
+      {"id":"final","name":"کنترل فایل چاپ","phase":"تحویل","role":"ناظر چاپ","days":2,"next":["sent","mock"]},
+      {"id":"sent","name":"ارسال به چاپخانه","phase":"تحویل","role":"دبیر نشر","days":0,"next":[]}
+    ]
+  },
+  {
+    "id":"farda","version":1,"name":"کتاب فردا · تولید کامل","requirePermit":true,"requireCover":true,
+    "stages":[
+      {"id":"intake","name":"دریافت کتاب","phase":"دریافت و ارزیابی","role":"دبیر نشر","days":1,"next":["review"]},
+      {"id":"review","name":"ارزیابی اول","phase":"دریافت و ارزیابی","role":"ارزیاب","days":5,"next":["author","edit"]},
+      {"id":"author","name":"ارجاع اول به مؤلف","phase":"دریافت و ارزیابی","role":"مؤلف","days":10,"next":["recheck"]},
+      {"id":"recheck","name":"ارزیابی دوم","phase":"دریافت و ارزیابی","role":"ارزیاب","days":4,"next":["repair","edit","author"]},
+      {"id":"repair","name":"ترمیم و اعمال اصلاحات","phase":"دریافت و ارزیابی","role":"دبیر نشر","days":4,"next":["recheck","edit","author"]},
+      {"id":"edit","name":"ویرایش","phase":"ویرایش","role":"ویراستار","days":7,"next":["editcheck"]},
+      {"id":"editcheck","name":"کنترل ویرایش اول","phase":"ویرایش","role":"دبیر نشر","days":3,"next":["layout","author2","edit"]},
+      {"id":"author2","name":"ارجاع دوم به مؤلف","phase":"ویرایش","role":"مؤلف","days":7,"next":["editcheck2"]},
+      {"id":"editcheck2","name":"کنترل ویرایش دوم","phase":"ویرایش","role":"دبیر نشر","days":3,"next":["layout","author2","edit"]},
+      {"id":"layout","name":"صفحه‌آرایی","phase":"کتاب‌سازی","role":"صفحه‌آرا","days":7,"parallel":true,"next":["layoutcheck"]},
+      {"id":"layoutcheck","name":"کنترل صفحه‌آرایی","phase":"کتاب‌سازی","role":"ناظر تولید","days":2,"next":["proof","layout"]},
+      {"id":"proof","name":"نمونه‌خوانی","phase":"کتاب‌سازی","role":"نمونه‌خوان","days":5,"next":["proofcheck"]},
+      {"id":"proofcheck","name":"کنترل نمونه‌خوانی","phase":"کتاب‌سازی","role":"ناظر تولید","days":2,"next":["fixproof","proof"]},
+      {"id":"fixproof","name":"اعمال اصلاحات نمونه","phase":"کتاب‌سازی","role":"صفحه‌آرا","days":3,"next":["mock","proofcheck"]},
+      {"id":"mock","name":"چاپ ماکت","phase":"کتاب‌سازی","role":"دبیر نشر","days":2,"next":["mockauthor"]},
+      {"id":"mockauthor","name":"کنترل ماکت مؤلف","phase":"کتاب‌سازی","role":"مؤلف","days":4,"next":["mockcheck"]},
+      {"id":"mockcheck","name":"کنترل ماکت ناظر","phase":"کتاب‌سازی","role":"ناظر تولید","days":3,"next":["fixmock","pdf"]},
+      {"id":"fixmock","name":"اعمال اصلاحات ماکت","phase":"کتاب‌سازی","role":"صفحه‌آرا","days":3,"next":["pdf","mock"]},
+      {"id":"pdf","name":"آماده‌سازی PDF نهایی","phase":"کتاب‌سازی","role":"صفحه‌آرا","days":1,"next":["final"]},
+      {"id":"final","name":"کنترل چاپ","phase":"کتاب‌سازی","role":"ناظر چاپ","days":2,"next":["sent","pdf","mock"]},
+      {"id":"sent","name":"ارسال به چاپخانه","phase":"کتاب‌سازی","role":"دبیر نشر","days":0,"next":[]}
+    ]
+  }
+]
