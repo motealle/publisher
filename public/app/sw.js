@@ -1,9 +1,9 @@
-const cacheName = 'chaprah-app-shell-03'
+const cacheName = 'chaprah-app-shell-04'
 const base = new URL('../',self.location)
 const getUrl = (path) => new URL(path,base).href
 const shell = ['app/','app/manifest.webmanifest','app/icon-192.png','app/icon-512.png',
-  't/03/app.js','t/03/model.js','t/03/storage.js','t/03/style.css','t/03/catalog.json','t/03/desk.js',
-  't/03/assets/Sahel.woff2','t/03/assets/Sahel-Bold.woff2'].map(getUrl)
+  't/04/app.js','t/04/model.js','t/04/storage.js','t/04/style.css','t/04/catalog.json','t/04/desk.js','t/04/appearance.js',
+  't/04/assets/Sahel.woff2','t/04/assets/Sahel-Bold.woff2','t/04/assets/Vazirmatn.woff2'].map(getUrl)
 const assets = new Set(shell.slice(1))
 self.addEventListener('install',(event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)).then(() => self.skipWaiting()))

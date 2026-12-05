@@ -38,7 +38,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final String DEMO_ORIGIN = "https://appassets.androidplatform.net";
-    private static final String DEMO = DEMO_ORIGIN + "/t/03/";
+    private static final String DEMO = DEMO_ORIGIN + "/t/04/";
     private static final int PICK_FILE = 11;
     private static final int SAVE_FILE = 12;
     private WebView web;
@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         address = getPreferences(MODE_PRIVATE).getString("address", "");
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xff19231e);
+        root.setBackgroundColor(0xff161616);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("چاپ‌راه");
-        title.setTextColor(0xffedf3ed);
+        title.setTextColor(0xfff3f3f3);
         title.setTextSize(17);
         title.setPadding(12, 4, 22, 4);
         bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));

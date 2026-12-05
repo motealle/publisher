@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17382e">
+  <meta name="theme-color" content="#f8f8f8">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>چاپ‌راه | میز تولید نشر</title>
-  <link rel="stylesheet" href="../t/03/style.css">
-  <script type="module" src="../t/03/app.js"></script>
+  <link rel="stylesheet" href="../t/04/style.css">
+  <script type="module" src="../t/04/app.js"></script>
 </head>
 <body>
   <header class="top">
@@ -28,6 +28,24 @@
     <div id="view"></div>
   </main>
   <footer class="shell foot"><a id="archive-link" href="../">نسخه‌های آزمایشی</a><span id="storage-note"></span></footer>
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <form id="appearance-form">
+      <div class="dialog-heading appearance-heading">
+        <h2 id="appearance-title">ظاهر چاپ‌راه</h2>
+        <button class="icon" type="button" aria-label="بستن تنظیمات ظاهر" data-appearance-dismiss data-icon="close"></button>
+      </div>
+      <div class="appearance-controls">
+        <fieldset><legend>حالت نمایش</legend><div class="appearance-segments" id="appearance-modes"></div></fieldset>
+        <fieldset><legend>فونت رابط</legend><div class="appearance-segments" id="appearance-fonts"></div></fieldset>
+      </div>
+      <fieldset class="appearance-palette-field"><legend>ترکیب رنگ</legend><div id="appearance-palettes"></div></fieldset>
+      <div class="appearance-actions">
+        <button class="button plain" id="appearance-default" type="button">بازگردانی پیش‌فرض</button>
+        <button class="button soft" type="button" data-appearance-dismiss>انصراف</button>
+        <button class="button primary" type="submit">ذخیرهٔ ظاهر</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="tour" aria-labelledby="tour-title">
     <div class="dialog-heading"><p class="overline" id="tour-progress"></p><button class="icon" id="tour-close" type="button" aria-label="بستن راهنما" data-icon="close"></button></div>
     <div id="tour-body"></div>
@@ -39,7 +57,7 @@
   </dialog>
   <dialog id="dialog" aria-labelledby="modal-title"><div class="dialog-heading"><div><p class="overline" id="modal-kicker"></p><h2 id="modal-title"></h2></div><button class="icon" id="close" type="button" aria-label="بستن" data-icon="close"></button></div><div id="modal-body"></div></dialog>
   <dialog id="login" aria-labelledby="login-title">
-    <div class="dialog-heading"><div><p class="overline">فضای نشر</p><h2 id="login-title">ورود به چاپ‌راه</h2></div><a id="demo-link" class="button soft" href="../t/03/">نسخهٔ آزمایشی</a></div>
+    <div class="dialog-heading"><div><p class="overline">فضای نشر</p><h2 id="login-title">ورود به چاپ‌راه</h2></div><a id="demo-link" class="button soft" href="../t/04/">نسخهٔ آزمایشی</a></div>
     <form id="login-form"><div class="form-grid"><label>نام کاربری<input name="username" maxlength="40" autocomplete="username" dir="ltr" value="admin" required></label><label>گذرواژه<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label></div><p class="error" id="login-error" role="alert"></p><button class="button primary">ورود</button></form>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
