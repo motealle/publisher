@@ -1,9 +1,9 @@
 {
   "app": "ir.motealle.publisher",
   "name": "چاپ‌راه",
-  "version": "02",
-  "snapshot": "/t/02/",
-  "integrity": "/t/02/SHA256SUMS",
-  "attestation": "/t/02.sigstore.json",
+  "version": "03",
+  "snapshot": "/t/03/",
+  "integrity": "/t/03/SHA256SUMS",
+  "attestation": "/t/03.sigstore.json",
   "source": "https://github.com/motealle/publisher"
 }

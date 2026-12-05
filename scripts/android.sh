@@ -13,8 +13,10 @@ cd "$project"
 
 mkdir -p "$temporary/classes" "$temporary/dex" "$temporary/assets/t/$release"
 cp "public/t/$release/"{index.html,model.js,storage.js,app.js,style.css,catalog.json} "$temporary/assets/t/$release/"
+if [[ -f "public/t/$release/desk.js" ]]; then cp "public/t/$release/desk.js" "$temporary/assets/t/$release/"; fi
 mkdir -p "$temporary/assets/t/$release/assets"
-cp "public/t/$release/assets/"{Sahel.woff2,Sahel-Bold.woff2,Sahel-LICENSE.txt,press.webp} "$temporary/assets/t/$release/assets/"
+cp "public/t/$release/assets/"{Sahel.woff2,Sahel-Bold.woff2,Sahel-LICENSE.txt} "$temporary/assets/t/$release/assets/"
+if [[ -f "public/t/$release/assets/press.webp" ]]; then cp "public/t/$release/assets/press.webp" "$temporary/assets/t/$release/assets/"; fi
 "$tools/aapt" package -f -M android/AndroidManifest.xml -S android/res -A "$temporary/assets" -I "$platform" -F "$temporary/unsigned.apk"
 java -m jdk.compiler/com.sun.tools.javac.Main -Xlint:-options -source 8 -target 8 -classpath "$platform" -d "$temporary/classes" android/src/MainActivity.java
 java -m jdk.jartool/sun.tools.jar.Main cf "$temporary/classes.jar" -C "$temporary/classes" .

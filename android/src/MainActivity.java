@@ -38,7 +38,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final String DEMO_ORIGIN = "https://appassets.androidplatform.net";
-    private static final String DEMO = DEMO_ORIGIN + "/t/02/";
+    private static final String DEMO = DEMO_ORIGIN + "/t/03/";
     private static final int PICK_FILE = 11;
     private static final int SAVE_FILE = 12;
     private WebView web;

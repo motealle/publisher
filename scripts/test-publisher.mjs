@@ -30,4 +30,21 @@ assert.equal(submitted.checks[0].checkedBy,'مدیر')
 
 const waiting = space.books.find((book) => book.stage === 'author')
 assert.throws(() => makeBook({...waiting,moveNote:'',reason:''},waiting,flow,'مدیر'),/دلیل پیگیری/)
+const desk = new URL('../public/t/' + version + '/desk.js',import.meta.url)
+if (fs.existsSync(desk)) {
+  const {stationsFor,stationPosition,printBlockers} = await import(desk)
+  for (const profile of catalog) {
+    const stations = stationsFor(profile)
+    assert.equal(stations.length,6)
+    assert.deepEqual(stations.flatMap((station) => station.steps),profile.stages.map((step) => step.id))
+  }
+  assert.deepEqual(Array.from({length:6},(_,index) => stationPosition(index,6).column),[1,2,3,3,2,1])
+  assert.equal(stationPosition(2,6).connector,'down')
+  assert.equal(stationPosition(5,6).connector,'')
+  const custom = {...catalog[0],id:'custom',stages:[
+    {id:'receive',phase:'ورودی'}, {id:'copy',phase:'متن'}, {id:'deliver',phase:'متن'}
+  ]}
+  assert.deepEqual(stationsFor(custom).map((station) => station.steps),[['receive'],['copy','deliver']])
+  assert.deepEqual(printBlockers({permit:0,cover:3,checks:[{done:false}]},catalog[0]),['مجوز نشر','اصلاحات تکمیل‌نشده'])
+}
 console.log('Publishing model checks passed.')
