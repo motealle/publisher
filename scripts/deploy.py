@@ -66,8 +66,8 @@ def atomic_upload(ftp, path, payload):
         raise
 
 
-def snapshot(ftp, version):
-    directory = ROOT / 't' / version
+def snapshot(ftp, version, base=ROOT):
+    directory = base / 't' / version
     files = {item.relative_to(directory).as_posix(): item.read_bytes()
              for item in sorted(directory.rglob('*')) if item.is_file()}
     expected = ('\n'.join(hashlib.sha256(data).hexdigest() + '  ' + name
@@ -117,6 +117,23 @@ def verify_web(url, version):
     return True
 
 
+def publish_sharif(ftp):
+    base = ROOT.parent / 'sharif'
+    version = json.loads((ROOT / 'sharif/release.json').read_text())['version']
+    if not re.fullmatch(r'[0-9]{2,}', version):
+        raise ValueError('Bad Sharif release')
+    here = ftp.pwd()
+    try:
+        ensure_directory(ftp, 'sharif/t')
+        ftp.cwd('sharif')
+        snapshot(ftp, version, base)
+        for name in ('api.php', 't/index.html', 'index.html'):
+            atomic_upload(ftp, name, (base / name).read_bytes())
+        print('Sharif snapshot, archive, API and latest view verified by FTP readback.')
+    finally:
+        ftp.cwd(here)
+
+
 def main():
     release = json.loads((ROOT / 'release.json').read_text())
     version = release['version']
@@ -141,6 +158,7 @@ def main():
                 if is_directory(ftp, candidate):
                     ftp.cwd(candidate)
                     break
+        publish_sharif(ftp)
         for folder in ('t', 'api', 'app', 'eitaa'):
             ensure_directory(ftp, folder)
         snapshot(ftp, version)

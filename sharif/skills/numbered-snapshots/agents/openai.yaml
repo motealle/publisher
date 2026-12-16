@@ -1,0 +1,4 @@
+interface:
+  display_name: "نسخه‌های پله‌ای"
+  short_description: "Publish immutable numbered previews and a latest app"
+  default_prompt: "Use $numbered-snapshots to publish a new numbered test and refresh the latest view."
