@@ -1,3 +1,5 @@
 __pycache__/
 public/api/admin.php
 .chaprah-publisher-*/
+sharif/api/admin-config.php
+.sharif-data/

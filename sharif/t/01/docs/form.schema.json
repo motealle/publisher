@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sharif.local/docs/form.schema.json",
+  "title": "sharif-form/v1",
+  "description": "Form definition for the Sharif form engine. Semantic rules (unique ids, conditions pointing only to earlier questions, correct answers matching options) are checked by validateForm() in js/forms/core.js.",
+  "type": "object",
+  "required": ["format", "title", "questions"],
+  "properties": {
+    "format": { "const": "sharif-form/v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "kind": { "enum": ["survey", "quiz", "poll", "delphi", "registration", "intake", "feedback", "decision"], "default": "survey" },
+    "status": { "enum": ["draft", "open", "closed"], "default": "draft" },
+    "pid": { "type": ["string", "null"] },
+    "settings": { "$ref": "#/$defs/settings" },
+    "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "oneByOne": { "type": "boolean", "default": true },
+        "showProgress": { "type": "boolean", "default": true },
+        "publicResults": { "type": "boolean", "default": false },
+        "liveResults": { "type": "boolean", "default": false },
+        "numbering": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "required": ["prefix", "start"], "properties": { "prefix": { "type": "string", "maxLength": 12 }, "start": { "type": "integer", "minimum": 0 } } }
+          ]
+        },
+        "anonymous": { "type": "boolean", "default": true },
+        "thankYou": { "type": "string" },
+        "accent": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "round": { "type": "integer", "minimum": 1, "default": 1 },
+        "prevStats": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/stats" }] },
+        "shuffleOptions": { "type": "boolean", "default": false },
+        "showScore": { "type": "boolean", "default": true }
+      }
+    },
+    "option": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object", "required": ["value", "label"],
+          "properties": { "value": { "type": "string", "minLength": 1, "not": { "const": "other" } }, "label": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "condition": {
+      "type": "object", "required": ["q", "op"],
+      "properties": {
+        "q": { "type": "string" },
+        "op": { "enum": ["eq", "neq", "in", "nin", "gt", "gte", "lt", "lte", "answered", "empty", "contains"] },
+        "value": {}
+      },
+      "allOf": [
+        { "if": { "properties": { "op": { "enum": ["in", "nin"] } } }, "then": { "required": ["value"], "properties": { "value": { "type": "array" } } } },
+        { "if": { "properties": { "op": { "enum": ["gt", "gte", "lt", "lte"] } } }, "then": { "required": ["value"], "properties": { "value": { "type": "number" } } } },
+        { "if": { "properties": { "op": { "enum": ["eq", "neq", "contains"] } } }, "then": { "required": ["value"] } }
+      ]
+    },
+    "when": {
+      "oneOf": [
+        { "type": "object", "required": ["all"], "properties": { "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } } } },
+        { "type": "object", "required": ["any"], "properties": { "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } } } }
+      ]
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "type", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$" },
+        "type": { "enum": ["text", "textarea", "email", "phone", "number", "choice", "multi", "dropdown", "rating", "scale", "nps", "yesno", "date", "ranking", "statement"] },
+        "title": { "type": "string", "minLength": 1 },
+        "help": { "type": "string" },
+        "required": { "type": "boolean", "default": false },
+        "placeholder": { "type": "string" },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/option" } },
+        "other": { "type": "boolean" },
+        "maxSelect": { "type": ["integer", "null"], "minimum": 1 },
+        "min": { "type": ["number", "null"] },
+        "max": { "type": ["number", "null"] },
+        "minLabel": { "type": "string" },
+        "maxLabel": { "type": "string" },
+        "correct": { "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "array", "items": { "type": "string" } }] },
+        "points": { "type": "number", "minimum": 0, "default": 1 },
+        "explain": { "type": "string" },
+        "when": { "$ref": "#/$defs/when" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "enum": ["choice", "multi", "dropdown", "ranking"] } } }, "then": { "required": ["options"], "properties": { "options": { "minItems": 2 } } } },
+        { "if": { "properties": { "type": { "const": "rating" } } }, "then": { "properties": { "max": { "type": "integer", "minimum": 2, "maximum": 10 } } } },
+        { "if": { "properties": { "type": { "const": "yesno" } } }, "then": { "properties": { "correct": { "enum": ["yes", "no"] } } } }
+      ]
+    },
+    "stats": {
+      "type": "object",
+      "description": "summarize() output, format sharif-form-stats/v1",
+      "required": ["count", "questions"],
+      "properties": {
+        "format": { "const": "sharif-form-stats/v1" },
+        "formId": { "type": "string" },
+        "round": { "type": ["integer", "null"] },
+        "count": { "type": "integer", "minimum": 0 },
+        "questions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["answered", "distribution"],
+            "properties": {
+              "type": { "type": "string" },
+              "answered": { "type": "integer" },
+              "distribution": { "type": "object", "additionalProperties": { "type": "number" } },
+              "mean": { "type": ["number", "null"] }, "median": { "type": ["number", "null"] },
+              "q1": { "type": ["number", "null"] }, "q3": { "type": ["number", "null"] },
+              "min": { "type": "number" }, "max": { "type": "number" }, "sd": { "type": "number" },
+              "nps": { "type": "object" }, "texts": { "type": "array", "items": { "type": "string" } },
+              "others": { "type": "array", "items": { "type": "string" } },
+              "avgRank": { "type": "object" }, "correctRate": { "type": ["number", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

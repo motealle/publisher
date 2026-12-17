@@ -1,0 +1,100 @@
+// Director's desk: decisions to make, approvals to give, portfolio at a glance.
+import { h, icon, fa, jdate, jshort, daysUntil, chip, empty, modal, field, input, textarea, select, toast, moneyShort } from '../ui.js';
+import { roleOf, stageOf } from '../catalog.js';
+import { currentStage, overallProgress, health, budgetSummary, directorQueue } from '../model.js';
+
+const LETTERS = ['الف', 'ب', 'ج', 'د', 'ه', 'و'];
+
+export default function desk({ store }) {
+  const s = store.settings();
+  const q = directorQueue(store);
+  const decided = store.list('decisions', { status: 'decided' }).sort((a, b) => (b.decided || '').localeCompare(a.decided || '')).slice(0, 5);
+  const programs = store.list('programs', (p) => p.status !== 'archived' && daysUntil(p.date) >= -30).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+  const el = h('div',
+    h('div.desk-hero',
+      h('span.chip.chip-brand', { style: { justifySelf: 'start' } }, icon('gavel', 14), 'میز ' + (s.directorName || 'دکتر')),
+      h('h2', q.count ? `${fa(q.count)} مورد منتظر نظر شماست` : 'همه‌ی تصمیم‌ها گرفته شده است'),
+      h('p.muted', 'هر کارت یک تصمیم یا تأیید است. با یک لمس گزینه را انتخاب کنید؛ توضیح کوتاه اختیاری است و برای تیم ثبت می‌شود.')),
+    h('div.layout.two',
+      h('div.stack',
+        q.decisions.length ? q.decisions.map((d, i) => decisionCard(store, d, i)) : null,
+        q.approvals.length ? h('div.section-title', icon('checks'), h('h2', 'تأییدها')) : null,
+        ...q.approvals.map((t) => approvalCard(store, t)),
+        !q.count ? h('div.card', empty('میز خالی است', 'تیم هر وقت به تصمیم شما نیاز داشته باشد، این‌جا خواهید دید.')) : null,
+        h('button.btn', { style: { justifySelf: 'start' }, onclick: () => askDialog(store) }, icon('plus', 18), 'طرح پرسش تازه برای دکتر')),
+      h('div.stack',
+        h('div.card', h('div.card-head', icon('layers'), h('h3', 'نمای کلی برنامه‌ها')), portfolio(store, programs)),
+        decided.length ? h('div.card', h('div.card-head', icon('check'), h('h3', 'آخرین تصمیم‌ها')), h('div.list', decided.map((d) => {
+          const opt = d.options?.find((o) => o.key === d.choice);
+          return h('div.li', h('span.li-ic.ok', icon('check', 18)), h('span.li-main', h('b', d.question), h('small', (opt?.label || '') + (d.comment ? ' — ' + d.comment : ''))), h('small.muted', jshort(d.decided)));
+        }))) : null)));
+  return { el, title: 'میز دکتر' };
+}
+
+function decisionCard(store, d, i) {
+  const p = store.get('programs', d.pid);
+  const comment = textarea({ rows: 2, placeholder: 'توضیح یا شرط (اختیاری)', value: d.comment || '' });
+  let choice = d.choice || null;
+  const opts = h('div.options', (d.options || []).map((o, k) => {
+    const b = h('button.opt' + (choice === o.key ? '.chosen' : ''), { type: 'button', onclick: () => {
+      choice = o.key;
+      opts.querySelectorAll('.opt').forEach((x) => x.classList.remove('chosen'));
+      b.classList.add('chosen');
+      save.disabled = false;
+    } }, h('span.key', LETTERS[k] || fa(k + 1)), h('span', h('b', o.label), o.note ? h('small', o.note) : null));
+    return b;
+  }));
+  const save = h('button.btn.btn-primary', { disabled: !choice, onclick: () => {
+    store.patch('decisions', d.id, { choice, comment: comment.value.trim(), status: 'decided', decided: new Date().toISOString(), by: store.whoami() },
+      { log: 'تصمیم ثبت شد: ' + d.question });
+    toast('تصمیم ثبت شد. سپاس!', 'ok');
+  } }, icon('check', 18), 'ثبت تصمیم');
+  return h('article.decision', { style: { animationDelay: i * 80 + 'ms' } },
+    h('div.row', p ? chip(p.title, 'brand') : chip('عمومی'), d.asked ? h('small.muted', 'طرح‌شده ' + jshort(d.asked)) : null),
+    h('div.q', d.question),
+    d.context ? h('p.ctx', d.context) : null,
+    opts, comment, h('div.row', save));
+}
+
+function approvalCard(store, t) {
+  const p = store.get('programs', t.pid);
+  const note = input({ placeholder: 'یادداشت برای تیم (اختیاری)' });
+  return h('article.approval',
+    h('div.row', chip(p?.title || '', 'brand'), chip(stageOf(t.stage).short), t.owner ? h('small.muted', 'ارسال: ' + t.owner) : null),
+    h('b', t.title),
+    t.notes ? h('p.muted.small', t.notes) : null,
+    note,
+    h('div.row',
+      h('button.btn.btn-ok', { onclick: () => { store.patch('tasks', t.id, { status: 'done', approvedBy: store.whoami(), reviewNote: note.value }, { log: 'تأیید شد: ' + t.title }); toast('تأیید شد', 'ok'); } }, icon('check', 18), 'تأیید'),
+      h('button.btn', { onclick: () => { store.patch('tasks', t.id, { status: 'doing', reviewNote: note.value || 'نیاز به اصلاح' }, { log: 'برای اصلاح برگشت: ' + t.title }); toast('برای اصلاح برگشت'); } }, 'نیاز به اصلاح')));
+}
+
+function portfolio(store, programs) {
+  if (!programs.length) return empty('برنامه‌ای نیست');
+  return h('div.list', programs.map((p) => {
+    const st = currentStage(store, p.id);
+    const hl = health(store, p);
+    const b = budgetSummary(store, p.id);
+    const d = daysUntil(p.date);
+    return h('a.li', { href: '#/p/' + p.id },
+      h('span.li-ic' + (hl.level === 'danger' ? '.danger' : hl.level === 'warn' ? '.warn' : '.ok'), icon(hl.level === 'ok' ? 'check' : 'alert', 18)),
+      h('span.li-main', h('b', p.title), h('small', `${st.short} · ${fa(Math.round(overallProgress(store, p.id)))}٪ · ${b.revenue ? 'حاشیه ' + moneyShort(b.margin) : 'بودجه‌ی درآمد ثبت نشده'}`)),
+      h('span.chip' + (d < 0 ? '' : '.chip-brand'), d >= 0 ? 'D-' + fa(d) : 'برگزار شد'));
+  }));
+}
+
+export function askDialog(store, pid) {
+  const programs = store.list('programs');
+  const q = input({ placeholder: 'مثلاً: قیمت هر نفر کدام باشد؟' });
+  const ctx = textarea({ rows: 2, placeholder: 'زمینه‌ی کوتاه برای تصمیم' });
+  const prog = select([['', 'عمومی'], ...programs.map((p) => [p.id, p.title])], pid || '');
+  const opts = textarea({ rows: 4, placeholder: 'هر گزینه در یک خط. توضیح را بعد از «|» بنویسید.\nکارگاه تیمی | خروجی ملموس\nمیزگرد' });
+  modal({ title: 'پرسش ساختاریافته از دکتر', body: h('div.stack', field('پرسش', q), field('برنامه', prog), field('زمینه', ctx), field('گزینه‌ها', opts, 'حداقل دو گزینه')),
+    actions: [{ label: 'انصراف' }, { label: 'ارسال به میز دکتر', kind: 'primary', onClick: () => {
+      const options = opts.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => { const [label, note] = l.split('|').map((x) => x.trim()); return { key: 'o' + i, label, note }; });
+      if (!q.value.trim() || options.length < 2) { toast('پرسش و حداقل دو گزینه لازم است', 'error'); return false; }
+      store.put('decisions', { pid: prog.value || null, question: q.value.trim(), context: ctx.value.trim(), options, status: 'open', asked: new Date().toISOString() }, { log: 'پرسش تازه برای دکتر: ' + q.value.trim() });
+      toast('به میز دکتر رفت', 'ok');
+    } }] });
+}

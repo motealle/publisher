@@ -127,8 +127,15 @@ def publish_sharif(ftp):
         ensure_directory(ftp, 'sharif/t')
         ftp.cwd('sharif')
         snapshot(ftp, version, base)
-        for name in ('api.php', 't/index.html', 'index.html'):
-            atomic_upload(ftp, name, (base / name).read_bytes())
+        ensure_directory(ftp, 'api')
+        # API first, then archive, then the root pages that point at the new snapshot.
+        for name in ('api.php', 'api/v1.php', 't/index.html', 'form.html', 'p.html', 'index.html'):
+            if (base / name).is_file():
+                atomic_upload(ftp, name, (base / name).read_bytes())
+        admin_config = os.environ.get('SHARIF_ADMIN_CONFIG')
+        if admin_config:
+            atomic_upload(ftp, 'api/admin-config.php', Path(admin_config).read_bytes())
+            print('Sharif admin password hash configured.')
         print('Sharif snapshot, archive, API and latest view verified by FTP readback.')
     finally:
         ftp.cwd(here)

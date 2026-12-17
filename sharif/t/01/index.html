@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b2447">
+  <title>دفتر آینده‌پژوهی و نوآوری اجتماعی شریف | سامانه‌ی برگزاری دوره‌ها</title>
+  <link rel="icon" href="assets/sharif-logo.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sharif-theme');
+        if (t) document.documentElement.dataset.theme = t;
+        else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+        var r = localStorage.getItem('sharif-room');
+        if (r) document.documentElement.dataset.room = r;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <img class="splash-logo" src="assets/sharif-logo.svg" alt="">
+      <div class="splash-text">
+        <b>دفتر آینده‌پژوهی و نوآوری اجتماعی شریف</b>
+        <span>سامانه‌ی طراحی و برگزاری دوره‌ها</span>
+      </div>
+      <svg class="splash-path" viewBox="0 0 320 40" aria-hidden="true">
+        <path d="M10 30 C 70 30, 80 10, 140 10 S 230 30, 310 12" />
+        <circle cx="10" cy="30" r="4" /><circle cx="140" cy="10" r="4" /><circle cx="310" cy="12" r="5" />
+      </svg>
+    </div>
+  </div>
+  <div id="app" class="app"></div>
+  <noscript>برای استفاده از سامانه، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

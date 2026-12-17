@@ -1,0 +1,306 @@
+<?php
+/**
+ * Sharif office API v1 — SQLite storage for the event-management app (/sharif/t/01 and later).
+ * POST JSON {action, ...}. Bearer token for team actions. Data lives OUTSIDE the web root:
+ *   SHARIF_DATA_DIR env, or <parent of DOCUMENT_ROOT>/.sharif-data/sharif.sqlite
+ * Admin password: api/admin-config.php (written at deploy from the SHARIF_ADMIN_PASSWORD secret),
+ * or SHARIF_ADMIN_HASH (password_hash) env, or legacy SHARIF_MANAGER_SHA256 (sha256 of the key).
+ */
+declare(strict_types=1);
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: no-referrer');
+
+const COLLECTIONS = ['programs', 'tasks', 'speakers', 'team', 'budget', 'agenda', 'decisions', 'contacts', 'forms', 'responses', 'inquiries', 'materials', 'log', 'settings'];
+const ROLES = ['admin', 'manager', 'director', 'team', 'viewer'];
+const SESSION_DAYS = 30;
+const MAX_BODY = 2_000_000;
+
+function out(array $a, int $status = 200): never { http_response_code($status); echo json_encode($a, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); exit; }
+function fail(int $status, string $msg): never { out(['error' => $msg], $status); }
+set_exception_handler(function (Throwable $e) { error_log('sharif api: ' . $e->getMessage()); fail(500, 'خطای سرور. دوباره تلاش کنید.'); });
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail(405, 'فقط POST پذیرفته می‌شود.');
+$local = PHP_SAPI === 'cli-server' && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+if (!$local && (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') !== 'https') fail(403, 'اتصال HTTPS لازم است.');
+$raw = file_get_contents('php://input', false, null, 0, MAX_BODY + 1);
+if ($raw === false || strlen($raw) > MAX_BODY) fail(413, 'حجم درخواست زیاد است.');
+$in = json_decode($raw, true);
+if (!is_array($in) || !is_string($in['action'] ?? null)) fail(400, 'درخواست نامعتبر است.');
+$action = $in['action'];
+
+// ---------------------------------------------------------------- storage
+function dataDir(): string {
+    $dir = getenv('SHARIF_DATA_DIR') ?: dirname(rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? __DIR__ . '/../..'), '/')) . '/.sharif-data';
+    if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('data dir');
+    return $dir;
+}
+function db(): PDO {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $pdo = new PDO('sqlite:' . dataDir() . '/sharif.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $pdo->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON;');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS records (collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 1, updated TEXT NOT NULL, PRIMARY KEY (collection, id))');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS users (name TEXT PRIMARY KEY, display TEXT, role TEXT NOT NULL, hash TEXT NOT NULL, created TEXT NOT NULL)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL, display TEXT, expires INTEGER NOT NULL)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, who TEXT, action TEXT, collection TEXT, rid TEXT)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, bucket INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (k, bucket))');
+    return $pdo;
+}
+function nowIso(): string { return gmdate('Y-m-d\TH:i:s\Z'); }
+function audit(string $who, string $act, string $col = '', string $rid = ''): void {
+    db()->prepare('INSERT INTO audit (at, who, action, collection, rid) VALUES (?,?,?,?,?)')->execute([nowIso(), $who, $act, $col, $rid]);
+}
+function limit(string $kind, int $max, int $window): void {
+    $ip = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $kind);
+    $bucket = intdiv(time(), $window);
+    $pdo = db();
+    $pdo->prepare('INSERT INTO hits (k, bucket, n) VALUES (?,?,1) ON CONFLICT(k, bucket) DO UPDATE SET n = n + 1')->execute([$ip, $bucket]);
+    $st = $pdo->prepare('SELECT n FROM hits WHERE k=? AND bucket=?'); $st->execute([$ip, $bucket]);
+    if ((int)$st->fetchColumn() > $max) fail(429, 'تعداد درخواست‌ها زیاد است؛ کمی بعد تلاش کنید.');
+    if (random_int(1, 50) === 1) $pdo->prepare('DELETE FROM hits WHERE bucket < ?')->execute([$bucket - 2]);
+}
+function getRecord(string $col, string $id): ?array {
+    $st = db()->prepare('SELECT data, rev, updated FROM records WHERE collection=? AND id=?'); $st->execute([$col, $id]);
+    $r = $st->fetch();
+    return $r ? ['data' => json_decode($r['data'], true), 'rev' => (int)$r['rev'], 'updated' => $r['updated']] : null;
+}
+function listCollection(string $col): array {
+    $st = db()->prepare('SELECT id, data FROM records WHERE collection=?'); $st->execute([$col]);
+    $res = [];
+    foreach ($st as $r) { $d = json_decode($r['data'], true); $d['id'] = $r['id']; $res[] = $d; }
+    return $res;
+}
+function insertRecord(string $col, array $data, ?string $id = null): string {
+    $id ??= substr($col, 0, 2) . '_' . bin2hex(random_bytes(6));
+    $data['created'] ??= nowIso();
+    $data['updated'] = nowIso();
+    db()->prepare('INSERT INTO records (collection, id, data, rev, updated) VALUES (?,?,?,1,?)')->execute([$col, $id, json_encode($data, JSON_UNESCAPED_UNICODE), nowIso()]);
+    return $id;
+}
+
+// ---------------------------------------------------------------- auth
+function adminCheck(string $password): bool {
+    $cfg = __DIR__ . '/admin-config.php';
+    if (is_file($cfg)) { define('SHARIF_INTERNAL', true); $hash = require $cfg; if (is_string($hash) && $hash !== '') return password_verify($password, $hash); }
+    $h = getenv('SHARIF_ADMIN_HASH');
+    if ($h) return password_verify($password, $h);
+    $legacy = getenv('SHARIF_MANAGER_SHA256');
+    if ($legacy && strlen($legacy) === 64) return hash_equals(strtolower($legacy), hash('sha256', $password));
+    return false;
+}
+function bearer(): string {
+    $h = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if (!$h && function_exists('getallheaders')) { foreach (getallheaders() as $k => $v) if (strtolower($k) === 'authorization') $h = $v; }
+    return preg_match('/^Bearer\s+([A-Za-z0-9_-]{20,100})$/', trim($h), $m) ? $m[1] : '';
+}
+function currentUser(bool $required = true): ?array {
+    static $user = false;
+    if ($user === false) {
+        $user = null;
+        $t = bearer();
+        if ($t) {
+            $st = db()->prepare('SELECT name, role, display, expires FROM sessions WHERE token=?'); $st->execute([hash('sha256', $t)]);
+            $r = $st->fetch();
+            if ($r && (int)$r['expires'] > time()) $user = $r;
+        }
+    }
+    if ($required && !$user) fail(401, 'نشست منقضی شده است؛ دوباره وارد شوید.');
+    return $user;
+}
+function canWrite(array $u, string $col): bool {
+    return match ($u['role']) {
+        'admin', 'manager' => true,
+        'director', 'team' => $col !== 'settings',
+        default => false,
+    };
+}
+function str(mixed $v, int $max = 200): string { return is_string($v) ? mb_substr(trim($v), 0, $max) : ''; }
+
+// ---------------------------------------------------------------- public helpers
+function findBySlug(string $col, string $slug): ?array {
+    foreach (listCollection($col) as $r) if (($r['slug'] ?? '') === $slug) return $r;
+    return null;
+}
+function publicSettings(): array {
+    $s = getRecord('settings', 'site')['data'] ?? [];
+    return array_intersect_key($s, array_flip(['officeName', 'parent', 'directorName', 'directorTitle', 'tagline', 'phones', 'email', 'address', 'channels', 'services', 'intakePrefix']));
+}
+function cleanAnswers(array $form, mixed $answers): array {
+    if (!is_array($answers)) fail(422, 'پاسخ نامعتبر است.');
+    $ids = [];
+    foreach ($form['questions'] ?? [] as $q) if (isset($q['id'])) $ids[$q['id']] = $q['type'] ?? 'text';
+    $clean = [];
+    foreach ($answers as $k => $v) {
+        if (!isset($ids[$k])) continue;
+        if (is_array($v)) { $clean[$k] = array_slice(array_map(fn($x) => str((string)(is_scalar($x) ? $x : ''), 300), array_values($v)), 0, 50); }
+        elseif (is_int($v) || is_float($v)) { $clean[$k] = $v; }
+        elseif (is_string($v)) { $clean[$k] = mb_substr($v, 0, 5000); }
+        elseif (is_bool($v)) { $clean[$k] = $v; }
+    }
+    return $clean;
+}
+
+// ---------------------------------------------------------------- actions
+switch ($action) {
+    case 'login': {
+        limit('login', 10, 900);
+        $name = strtolower(str($in['user'] ?? '', 60)); $pass = (string)($in['password'] ?? '');
+        if ($name === '' || $pass === '' || strlen($pass) > 200) fail(400, 'نام کاربری و گذرواژه لازم است.');
+        $user = null;
+        if ($name === 'admin') { if (adminCheck($pass)) $user = ['name' => 'admin', 'role' => 'admin', 'display' => 'مدیر سامانه']; }
+        else {
+            $st = db()->prepare('SELECT name, role, display, hash FROM users WHERE name=?'); $st->execute([$name]);
+            $r = $st->fetch();
+            if ($r && password_verify($pass, $r['hash'])) $user = ['name' => $r['name'], 'role' => $r['role'], 'display' => $r['display']];
+        }
+        if (!$user) { usleep(400000); fail(401, 'نام کاربری یا گذرواژه درست نیست.'); }
+        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        db()->prepare('INSERT INTO sessions (token, name, role, display, expires) VALUES (?,?,?,?,?)')->execute([hash('sha256', $token), $user['name'], $user['role'], $user['display'], time() + SESSION_DAYS * 86400]);
+        db()->prepare('DELETE FROM sessions WHERE expires < ?')->execute([time()]);
+        audit($user['name'], 'login');
+        out(['token' => $token, 'user' => $user]);
+    }
+    case 'logout': {
+        $t = bearer(); if ($t) db()->prepare('DELETE FROM sessions WHERE token=?')->execute([hash('sha256', $t)]);
+        out(['ok' => true]);
+    }
+    case 'pull': {
+        $u = currentUser();
+        $rows = db()->query('SELECT collection, id, data, rev, updated FROM records')->fetchAll();
+        $records = array_map(fn($r) => ['collection' => $r['collection'], 'id' => $r['id'], 'data' => json_decode($r['data'], true), 'rev' => (int)$r['rev'], 'updated' => $r['updated']], $rows);
+        out(['user' => ['name' => $u['name'], 'role' => $u['role'], 'display' => $u['display']], 'records' => $records]);
+    }
+    case 'put': {
+        $u = currentUser();
+        $col = str($in['collection'] ?? '', 30); $id = str($in['id'] ?? '', 64); $data = $in['data'] ?? null; $base = (int)($in['base'] ?? 0);
+        if (!in_array($col, COLLECTIONS, true) || !preg_match('/^[A-Za-z0-9_:.-]{1,64}$/', $id) || !is_array($data)) fail(422, 'داده نامعتبر است.');
+        if (!canWrite($u, $col)) fail(403, 'نقش شما اجازه‌ی این تغییر را ندارد.');
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+        if (strlen($json) > 400_000) fail(413, 'این مورد بیش از حد بزرگ است.');
+        $pdo = db(); $pdo->beginTransaction();
+        $cur = getRecord($col, $id);
+        if ($cur && $base && $cur['rev'] !== $base) { $pdo->rollBack(); fail(409, 'نسخه‌ی جدیدتری روی سرور هست.'); }
+        $rev = ($cur['rev'] ?? 0) + 1; $at = nowIso();
+        $pdo->prepare('INSERT INTO records (collection, id, data, rev, updated) VALUES (?,?,?,?,?) ON CONFLICT(collection, id) DO UPDATE SET data=excluded.data, rev=excluded.rev, updated=excluded.updated')->execute([$col, $id, $json, $rev, $at]);
+        $pdo->commit();
+        if ($col !== 'log') audit($u['name'], 'put', $col, $id);
+        out(['ok' => true, 'rev' => $rev, 'updated' => $at]);
+    }
+    case 'del': {
+        $u = currentUser();
+        $col = str($in['collection'] ?? '', 30); $id = str($in['id'] ?? '', 64);
+        if (!in_array($col, COLLECTIONS, true) || !canWrite($u, $col)) fail(403, 'اجازه‌ی حذف ندارید.');
+        db()->prepare('DELETE FROM records WHERE collection=? AND id=?')->execute([$col, $id]);
+        audit($u['name'], 'del', $col, $id);
+        out(['ok' => true]);
+    }
+
+    // ------------------------------------------------ public: forms
+    case 'form.get': {
+        limit('read', 240, 60);
+        $f = findBySlug('forms', str($in['slug'] ?? '', 80));
+        $u = currentUser(false);
+        if (!$f || (!$u && ($f['status'] ?? '') !== 'open')) fail(404, 'این فرم پیدا نشد یا هنوز باز نیست.');
+        out(['form' => $f, 'site' => publicSettings()]);
+    }
+    case 'form.submit': {
+        limit('submit', 40, 600);
+        $f = findBySlug('forms', str($in['slug'] ?? '', 80));
+        if (!$f || ($f['status'] ?? '') !== 'open') fail(404, 'این فرم بسته است.');
+        $answers = cleanAnswers($f, $in['answers'] ?? []);
+        if (!$answers) fail(422, 'پاسخی ثبت نشد.');
+        $meta = is_array($in['meta'] ?? null) ? array_intersect_key($in['meta'], array_flip(['round', 'score', 'max', 'durationSec'])) : [];
+        $meta = array_map(fn($v) => is_numeric($v) ? 0 + $v : null, $meta);
+        $pdo = db(); $pdo->beginTransaction();
+        $code = null;
+        $num = $f['settings']['numbering'] ?? null;
+        if (is_array($num)) {
+            $st = $pdo->prepare("SELECT COUNT(*) FROM records WHERE collection='responses' AND json_extract(data, '$.formId') = ?");
+            $st->execute([$f['id']]);
+            $code = str($num['prefix'] ?? '', 12) . ((int)($num['start'] ?? 1) + (int)$st->fetchColumn());
+            $meta['code'] = $code;
+        }
+        insertRecord('responses', ['formId' => $f['id'], 'pid' => $f['pid'] ?? null, 'answers' => $answers, 'meta' => $meta]);
+        if (($f['kind'] ?? '') === 'intake') {
+            $pick = function (array $keys) use ($answers) { foreach ($keys as $k) if (isset($answers[$k])) return is_array($answers[$k]) ? implode('، ', $answers[$k]) : (string)$answers[$k]; return ''; };
+            insertRecord('inquiries', ['code' => $code, 'status' => 'new', 'service' => $pick(['service']), 'name' => $pick(['name']), 'org' => $pick(['org']), 'phone' => $pick(['phone']), 'email' => $pick(['email']),
+                'message' => $pick(['message', 'notes', 'details', 'description', 'tr_topic', 'fs_topic']), 'answers' => $answers, 'source' => 'form:' . $f['slug']]);
+        }
+        $pdo->commit();
+        out(['ok' => true, 'code' => $code]);
+    }
+    case 'form.results': {
+        limit('read', 240, 60);
+        $f = findBySlug('forms', str($in['slug'] ?? '', 80));
+        $u = currentUser(false);
+        if (!$f || (!$u && empty($f['settings']['publicResults']) && empty($f['settings']['liveResults']))) fail(404, 'نتایج این فرم عمومی نیست.');
+        $st = db()->prepare("SELECT id, data FROM records WHERE collection='responses' AND json_extract(data, '$.formId') = ?");
+        $st->execute([$f['id']]);
+        $responses = [];
+        foreach ($st as $r) { $d = json_decode($r['data'], true); $d['id'] = $r['id']; $responses[] = $d; }
+        out(['form' => $f, 'responses' => $responses]);
+    }
+
+    // ------------------------------------------------ public: participant page
+    case 'page.get': {
+        limit('read', 240, 60);
+        $p = findBySlug('programs', str($in['slug'] ?? '', 80));
+        $u = currentUser(false);
+        if (!$p || (!$u && empty($p['published']))) fail(404, 'این صفحه پیدا نشد.');
+        $pid = $p['id'];
+        $keep = fn(array $rows, string $fields) => array_values(array_map(fn($r) => array_intersect_key($r, array_flip(explode(' ', $fields))), $rows));
+        $speakers = array_filter(listCollection('speakers'), fn($s) => ($s['pid'] ?? '') === $pid && empty($s['declined']));
+        $agenda = array_filter(listCollection('agenda'), fn($s) => ($s['pid'] ?? '') === $pid);
+        $materials = array_filter(listCollection('materials'), fn($s) => ($s['pid'] ?? '') === $pid && !empty($s['public']));
+        $forms = array_filter(listCollection('forms'), fn($f) => ($f['pid'] ?? '') === $pid && ($f['status'] ?? '') === 'open');
+        out([
+            'program' => array_intersect_key($p, array_flip(explode(' ', 'id title subtitle format date time org audience problems outcomes valueLine whyAttend bring faq venue pricing cert hue slug communityUrl'))),
+            'speakers' => $keep($speakers, 'id name affiliation topic sessionTitle bio photo'),
+            'agenda' => $keep($agenda, 'id day start dur kind title speakerId'),
+            'materials' => $keep($materials, 'title url'),
+            'forms' => $keep($forms, 'slug title kind'),
+            'site' => publicSettings(),
+        ]);
+    }
+
+    // ------------------------------------------------ admin
+    case 'users.list': {
+        $u = currentUser(); if ($u['role'] !== 'admin') fail(403, 'فقط مدیر سامانه.');
+        $rows = db()->query('SELECT name, display, role, created FROM users ORDER BY created')->fetchAll();
+        array_unshift($rows, ['name' => 'admin', 'display' => 'مدیر سامانه', 'role' => 'admin']);
+        out(['users' => $rows]);
+    }
+    case 'users.save': {
+        $u = currentUser(); if ($u['role'] !== 'admin') fail(403, 'فقط مدیر سامانه.');
+        $name = strtolower(str($in['name'] ?? '', 40)); $role = str($in['role'] ?? '', 20); $pass = (string)($in['password'] ?? '');
+        if (!preg_match('/^[a-z][a-z0-9._-]{2,39}$/', $name) || $name === 'admin') fail(422, 'نام کاربری لاتین، ۳ تا ۴۰ نویسه و غیر از admin باشد.');
+        if (!in_array($role, ROLES, true) || $role === 'admin') fail(422, 'نقش نامعتبر است.');
+        if (strlen($pass) < 10 || strlen($pass) > 72) fail(422, 'گذرواژه ۱۰ تا ۷۲ نویسه باشد.');
+        db()->prepare('INSERT INTO users (name, display, role, hash, created) VALUES (?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET display=excluded.display, role=excluded.role, hash=excluded.hash')
+            ->execute([$name, str($in['display'] ?? '', 80) ?: $name, $role, password_hash($pass, PASSWORD_DEFAULT), nowIso()]);
+        db()->prepare('DELETE FROM sessions WHERE name=?')->execute([$name]);
+        audit('admin', 'users.save', 'users', $name);
+        out(['ok' => true]);
+    }
+    case 'users.delete': {
+        $u = currentUser(); if ($u['role'] !== 'admin') fail(403, 'فقط مدیر سامانه.');
+        $name = strtolower(str($in['name'] ?? '', 40));
+        db()->prepare('DELETE FROM users WHERE name=?')->execute([$name]);
+        db()->prepare('DELETE FROM sessions WHERE name=?')->execute([$name]);
+        audit('admin', 'users.delete', 'users', $name);
+        out(['ok' => true]);
+    }
+    case 'backup': {
+        $u = currentUser(); if ($u['role'] !== 'admin') fail(403, 'فقط مدیر سامانه.');
+        $tmp = dataDir() . '/backup-' . bin2hex(random_bytes(4)) . '.sqlite';
+        db()->exec('VACUUM INTO ' . db()->quote($tmp));
+        $bin = file_get_contents($tmp); @unlink($tmp);
+        audit('admin', 'backup');
+        out(['sqlite' => base64_encode((string)$bin)]);
+    }
+    default:
+        fail(404, 'عملیات ناشناخته است.');
+}
