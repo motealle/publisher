@@ -278,7 +278,7 @@ switch ($action) {
         $name = strtolower(str($in['name'] ?? '', 40)); $role = str($in['role'] ?? '', 20); $pass = (string)($in['password'] ?? '');
         if (!preg_match('/^[a-z][a-z0-9._-]{2,39}$/', $name) || $name === 'admin') fail(422, 'نام کاربری لاتین، ۳ تا ۴۰ نویسه و غیر از admin باشد.');
         if (!in_array($role, ROLES, true) || $role === 'admin') fail(422, 'نقش نامعتبر است.');
-        if (strlen($pass) < 10 || strlen($pass) > 72) fail(422, 'گذرواژه ۱۰ تا ۷۲ نویسه باشد.');
+        if (strlen($pass) < 6 || strlen($pass) > 72) fail(422, 'گذرواژه ۶ تا ۷۲ نویسه باشد.');
         db()->prepare('INSERT INTO users (name, display, role, hash, created) VALUES (?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET display=excluded.display, role=excluded.role, hash=excluded.hash')
             ->execute([$name, str($in['display'] ?? '', 80) ?: $name, $role, password_hash($pass, PASSWORD_DEFAULT), nowIso()]);
         db()->prepare('DELETE FROM sessions WHERE name=?')->execute([$name]);
