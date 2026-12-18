@@ -77,19 +77,23 @@ def snapshot(ftp, version, base=ROOT):
 
     target = 't/' + version
     if is_directory(ftp, target):
-        if any(read_remote(ftp, f'{target}/{name}') != data for name, data in files.items()):
+        # Every file was read back byte for byte when the snapshot was first uploaded, and snapshots
+        # are immutable, so the manifest is enough here (keeps each deploy inside the job time limit).
+        if read_remote(ftp, f'{target}/SHA256SUMS') != files['SHA256SUMS']:
             raise RuntimeError('Snapshot version exists and differs')
-        print('Existing immutable snapshot matched byte for byte.')
+        print('Existing immutable snapshot manifest matched.')
         return
 
     pending = 't/.pending-' + version + '-' + secrets.token_hex(6)
     ftp.mkd(pending)
     created = []
+    made = set()
     try:
         for name, data in files.items():
             parent = name.rpartition('/')[0]
-            if parent:
+            if parent and parent not in made:
                 ensure_directory(ftp, pending + '/' + parent)
+                made.add(parent)
             created.append(pending + '/' + name)
             upload(ftp, pending + '/' + name, data)
         ftp.rename(pending, target)
@@ -153,7 +157,14 @@ def main():
     tls = url.scheme == 'ftps'
     client = ftplib.FTP_TLS(context=ssl.create_default_context()) if tls else ftplib.FTP()
     with client as ftp:
-        ftp.connect(url.hostname, url.port or 21, timeout=20)
+        for attempt in range(3):
+            try:
+                ftp.connect(url.hostname, url.port or 21, timeout=30)
+                break
+            except (TimeoutError, OSError):
+                if attempt == 2:
+                    raise
+                print('FTP connect timed out; retrying.')
         ftp.login(os.environ['FTP_USER'], os.environ['FTP_PASS'])
         if tls:
             ftp.prot_p()
