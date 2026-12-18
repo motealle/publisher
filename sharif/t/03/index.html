@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="anim-pending">
+<head>
+  <script>
+    // Back-compat: the old portal lived at /sharif/#/p/... — hash routes go to the app.
+    if (location.hash.indexOf('#/') === 0) location.replace('app.html' + location.hash);
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0a1830">
+  <title>دفتر آینده‌پژوهی و نوآوری‌های اجتماعی شریف — دانشگاه صنعتی شریف</title>
+  <meta name="description" content="دفتر آینده‌پژوهی و نوآوری‌های اجتماعی شریف: آینده‌نگاری راهبردی، پویش افق، دلفی و پنل خبرگان، آزمایشگاه نوآوری اجتماعی، و دوره‌ها و کارگاه‌های توانمندسازی برای سازمان‌ها.">
+  <link rel="icon" href="assets/sharif-logo.svg">
+  <link rel="preload" href="assets/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) { d.classList.remove('anim-pending'); d.classList.add('still'); }
+      // Safety net: whatever happens to scripts, content becomes visible.
+      setTimeout(function () { d.classList.remove('anim-pending'); }, 3500);
+    })();
+  </script>
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="js/site.js"></script>
+</head>
+<body class="site">
+  <a class="skip" href="#main">پرش به محتوا</a>
+
+  <header class="hdr" id="hdr">
+    <div class="wrap hdr-in">
+      <a class="brand" href="#top" aria-label="دفتر آینده‌پژوهی و نوآوری‌های اجتماعی شریف — بازگشت به بالا">
+        <span class="brand-mark">
+          <img class="logo-on-dark" src="assets/sharif-logo-light.svg" alt="" width="44" height="44">
+          <img class="logo-on-light" src="assets/sharif-logo.svg" alt="" width="44" height="44">
+        </span>
+        <span class="brand-text">
+          <span class="brand-full"><b data-bind="headName">دفتر آینده‌پژوهی و نوآوری‌های اجتماعی</b><small>دانشگاه صنعتی شریف</small></span>
+          <span class="brand-short"><b data-bind="officeShort">آینده‌پژوهی شریف</b><small>دانشگاه صنعتی شریف</small></span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="بخش‌های صفحه" id="nav"></nav>
+      <a class="login" href="app.html" data-link="portal" title="ورود اعضای دفتر به سامانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM11.5 12H21M18.5 12v3M15.5 12v2"/></svg><span>ورود اعضا</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="فهرست"><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="menu" id="menu" hidden>
+    <nav class="menu-in wrap" aria-label="فهرست"></nav>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top" data-tone="dark" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-art">
+          <svg class="cone" viewBox="0 0 900 760" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">
+          <defs><radialGradient id="cg" cx="840" cy="400" r="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e9c77f" stop-opacity=".34"/><stop offset=".55" stop-color="#e9c77f" stop-opacity=".07"/><stop offset="1" stop-color="#e9c77f" stop-opacity="0"/></radialGradient><linearGradient id="gp" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f3d79b"/><stop offset="1" stop-color="#d4a55a"/></linearGradient></defs>
+          <path class="cone-axis" d="M880.0 400.0 L10.0 400.0"/>
+          <path class="cone-fill c3" d="M840.0 400.0 L181.2 -152.8 A860 860 0 0 0 181.2 952.8 Z"/>
+          <path class="cone-fill c2" d="M840.0 400.0 L67.0 23.0 A860 860 0 0 0 67.0 777.0 Z"/>
+          <path class="cone-fill c1" d="M840.0 400.0 L2.0 206.5 A860 860 0 0 0 2.0 593.5 Z"/>
+          <path class="cone-arc" style="--i:0" d="M760.9 323.6 A110 110 0 0 0 760.9 476.4"/>
+          <path class="cone-arc" style="--i:1" d="M681.7 247.2 A220 220 0 0 0 681.7 552.8"/>
+          <path class="cone-arc" style="--i:2" d="M602.6 170.8 A330 330 0 0 0 602.6 629.2"/>
+          <path class="cone-arc" style="--i:3" d="M523.5 94.4 A440 440 0 0 0 523.5 705.6"/>
+          <path class="cone-arc" style="--i:4" d="M444.4 17.9 A550 550 0 0 0 444.4 782.1"/>
+          <path class="cone-arc" style="--i:5" d="M365.2 -58.5 A660 660 0 0 0 365.2 858.5"/>
+          <path class="cone-arc" style="--i:6" d="M286.1 -134.9 A770 770 0 0 0 286.1 934.9"/>
+          <path class="cone-ray" d="M840.0 400.0 L165.9 965.7"/>
+          <path class="cone-ray" d="M840.0 400.0 L49.1 785.8"/>
+          <path class="cone-ray" d="M840.0 400.0 L-17.4 598.0"/>
+          <path class="cone-ray" d="M840.0 400.0 L-17.4 202.0"/>
+          <path class="cone-ray" d="M840.0 400.0 L49.1 14.2"/>
+          <path class="cone-ray" d="M840.0 400.0 L165.9 -165.7"/>
+          <circle class="cone-dot" cx="511.7" cy="563.9" r="1.4"/>
+          <circle class="cone-dot" cx="641.7" cy="390.6" r="2.4"/>
+          <circle class="cone-dot" cx="377.4" cy="120.5" r="1.8"/>
+          <circle class="cone-dot" cx="665.6" cy="415.4" r="1.4"/>
+          <circle class="cone-dot" cx="529.5" cy="378.9" r="1.4"/>
+          <circle class="cone-dot" cx="221.9" cy="736.9" r="1.8"/>
+          <circle class="cone-dot" cx="270.9" cy="337.1" r="1.4"/>
+          <circle class="cone-dot" cx="308.4" cy="473.3" r="1.8"/>
+          <circle class="cone-dot" cx="678.9" cy="317.0" r="2.4"/>
+          <circle class="cone-dot" cx="409.8" cy="376.8" r="2.4"/>
+          <circle class="cone-dot" cx="329.9" cy="274.4" r="1.4"/>
+          <circle class="cone-dot" cx="309.5" cy="301.1" r="2.4"/>
+          <circle class="cone-dot" cx="633.2" cy="340.2" r="1.4"/>
+          <circle class="cone-dot" cx="275.3" cy="402.7" r="3"/>
+          <circle class="cone-dot" cx="170.0" cy="430.6" r="3"/>
+          <circle class="cone-dot" cx="469.4" cy="528.5" r="1.8"/>
+          <circle class="cone-dot" cx="257.0" cy="605.9" r="2.4"/>
+          <circle class="cone-dot" cx="399.0" cy="160.4" r="3"/>
+          <circle class="cone-dot" cx="564.3" cy="196.1" r="1.4"/>
+          <circle class="cone-dot" cx="394.9" cy="612.0" r="2.4"/>
+          <circle class="cone-dot" cx="588.2" cy="403.7" r="1.4"/>
+          <circle class="cone-dot" cx="166.9" cy="822.2" r="2.4"/>
+          <circle class="cone-dot" cx="469.6" cy="474.6" r="3"/>
+          <circle class="cone-dot" cx="302.4" cy="431.3" r="1.4"/>
+          <circle class="cone-dot" cx="57.5" cy="426.9" r="1.4"/>
+          <circle class="cone-dot" cx="656.1" cy="349.7" r="3"/>
+          <circle class="cone-dot" cx="503.2" cy="451.4" r="2.4"/>
+          <circle class="cone-dot" cx="675.1" cy="408.4" r="1.8"/>
+          <circle class="cone-dot" cx="280.7" cy="404.7" r="1.8"/>
+          <circle class="cone-dot" cx="254.0" cy="713.8" r="1.8"/>
+          <circle class="cone-dot" cx="485.5" cy="181.2" r="3"/>
+          <circle class="cone-dot" cx="636.5" cy="413.7" r="2.4"/>
+          <circle class="cone-dot" cx="163.7" cy="95.1" r="2.4"/>
+          <circle class="cone-dot" cx="342.0" cy="25.1" r="3"/>
+          <circle class="cone-dot" cx="131.7" cy="753.6" r="1.8"/>
+          <circle class="cone-dot" cx="594.2" cy="347.5" r="1.4"/>
+          <circle class="cone-dot" cx="368.4" cy="344.0" r="2.4"/>
+          <circle class="cone-dot" cx="537.9" cy="553.5" r="2.4"/>
+          <circle class="cone-dot" cx="297.5" cy="533.1" r="1.8"/>
+          <circle class="cone-dot" cx="227.5" cy="387.4" r="1.4"/>
+          <circle class="cone-dot" cx="438.1" cy="184.6" r="3"/>
+          <circle class="cone-dot" cx="427.4" cy="458.3" r="3"/>
+          <circle class="cone-dot" cx="359.3" cy="715.4" r="1.4"/>
+          <circle class="cone-dot" cx="32.8" cy="463.7" r="1.4"/>
+          <circle class="cone-dot" cx="526.8" cy="611.3" r="1.4"/>
+          <circle class="cone-dot" cx="310.9" cy="374.3" r="2.4"/>
+          <path class="cone-path" d="M840.0 400.0 C620.0 420.0 370.3 383.6 292.2 283.6 S187.6 175.4 167.8 142.0"/>
+          <g class="cone-goal" transform="translate(167.8 142.0)"><circle class="halo" r="22"/><circle class="core" r="6.5"/></g>
+          <text class="cone-label " x="42.5" y="337.2">محتمل</text>
+          <text class="cone-label " x="83.6" y="660.5">باورپذیر</text>
+          <text class="cone-label " x="455.0" y="669.6">ممکن</text>
+          <text class="cone-label gold" x="201.4" y="67.5">مطلوب</text>
+          <text class="cone-tick" x="620.0" y="730.0">کوتاه‌مدت</text>
+          <path class="cone-tickline" d="M620.0 700.0 V712.0"/>
+          <text class="cone-tick" x="400.0" y="730.0">میان‌مدت</text>
+          <path class="cone-tickline" d="M400.0 700.0 V712.0"/>
+          <text class="cone-tick" x="180.0" y="730.0">بلندمدت</text>
+          <path class="cone-tickline" d="M180.0 700.0 V712.0"/>
+          <path class="cone-axis2" d="M840.0 706.0 H40"/>
+          <g class="cone-now" transform="translate(840 400)"><circle class="ring" r="16"/><circle class="core" r="5.5"/></g>
+          <text class="cone-label now" x="842" y="442">اکنون</text>
+          </svg>
+        </div>
+      </div>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <div class="hero-seal" data-intro>
+            <span><small data-bind="university">دانشگاه صنعتی شریف</small><b data-bind="officeName">دفتر آینده‌پژوهی و نوآوری‌های اجتماعی شریف</b></span>
+          </div>
+          <h1 class="hero-title" id="hero-title">
+            <span class="ln">آینده‌ها را بشناسیم؛</span>
+            <span class="ln">آینده را <em>بسازیم.</em></span>
+          </h1>
+          <p class="hero-lead" data-intro data-bind="tagline">همراه سازمان‌ها در شناخت آینده‌های ممکن، انتخاب آینده‌ی مطلوب و ساختن آن؛ با پشتوانه‌ی علمی دانشگاه صنعتی شریف.</p>
+          <div class="hero-cta" data-intro>
+            <a class="btn btn-gold" href="form.html?f=project-intake" data-link="intake">درخواست همکاری<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+            <a class="btn btn-line" href="#programs">برنامه‌های پیش رو</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot wrap" data-intro>
+        <span class="hero-keys">آینده‌نگاری راهبردی<i></i>پویش افق<i></i>نوآوری اجتماعی<i></i>توانمندسازی سازمانی</span>
+        <a class="scroll-cue" href="#about"><span>ادامه</span><i></i></a>
+      </div>
+    </section>
+
+    <section class="sec about" id="about" aria-label="درباره‌ی دفتر"></section>
+    <section class="sec caps-sec" id="capabilities" aria-label="توانمندی‌ها"></section>
+    <section class="sec method" id="method" aria-label="روش کار"></section>
+    <section class="sec programs" id="programs" aria-label="برنامه‌های پیش رو"></section>
+    <section class="sec people" id="people" aria-label="تیم و تخصص‌ها"></section>
+    <section class="sec partner" id="partner" aria-label="همکاری با سازمان‌ها"></section>
+    <noscript>
+      <div class="wrap noscript">
+        <p>دفتر آینده‌پژوهی و نوآوری‌های اجتماعی شریف، واحدی در دانشگاه صنعتی شریف برای آینده‌نگاری راهبردی، نوآوری اجتماعی و توانمندسازی سازمان‌ها است.</p>
+        <p><a href="form.html?f=project-intake">درخواست همکاری</a> · <a href="app.html">ورود اعضا</a></p>
+      </div>
+    </noscript>
+  </main>
+
+  <footer class="foot" id="contact" data-tone="dark" aria-label="تماس"></footer>
+</body>
+</html>

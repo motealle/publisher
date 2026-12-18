@@ -129,7 +129,7 @@ def publish_sharif(ftp):
         snapshot(ftp, version, base)
         ensure_directory(ftp, 'api')
         # API first, then archive, then the root pages that point at the new snapshot.
-        for name in ('api.php', 'api/v1.php', 't/index.html', 'form.html', 'p.html', 'index.html'):
+        for name in ('api.php', 'api/v1.php', 'api/v2.php', 't/index.html', 'form.html', 'p.html', 'app.html', 'index.html'):
             if (base / name).is_file():
                 atomic_upload(ftp, name, (base / name).read_bytes())
         admin_config = os.environ.get('SHARIF_ADMIN_CONFIG')

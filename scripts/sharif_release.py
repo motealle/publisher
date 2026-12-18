@@ -3,7 +3,7 @@
 Usage: python3 scripts/sharif_release.py 01
 
 - writes sharif/t/NN/SHA256SUMS (refuses to touch an already-released snapshot whose files changed)
-- generates the root pages sharif/{index,form,p}.html from the snapshot pages, rewriting
+- generates the root pages sharif/{index,app,form,p}.html (index = public site from 03 on, app = portal) from the snapshot pages, rewriting
   relative asset paths to t/NN/… so the root always shows the latest version
 - sets public/sharif/release.json, which the deploy workflow reads
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SHARIF = REPO / 'sharif'
-PAGES = ('index.html', 'form.html', 'p.html')
+PAGES = ('index.html', 'app.html', 'form.html', 'p.html')
 
 
 def sums(folder: Path) -> str:

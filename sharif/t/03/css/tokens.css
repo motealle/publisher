@@ -1,0 +1,105 @@
+/* Sharif 01 — design tokens. Shared by the app, the participant page and the form engine. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../assets/Vazirmatn.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --font: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+
+  /* Brand: Sharif blue + warm saffron accent on warm paper */
+  --brand-900: #0b2447;
+  --brand-800: #12336a;
+  --brand-700: #1a4a8f;
+  --brand-600: #2360b3;
+  --brand-500: #2f74d0;
+  --brand-100: #e3ecfa;
+  --brand-50: #f1f5fd;
+  --accent-600: #c97a12;
+  --accent-500: #e8962a;
+  --accent-100: #fdf0dc;
+
+  --ok-600: #1d7a4f;
+  --ok-100: #dcf3e7;
+  --warn-600: #a35b00;
+  --warn-100: #fff1d6;
+  --danger-600: #b42335;
+  --danger-100: #fde4e7;
+  --violet-600: #6d4bc4;
+  --violet-100: #ece6fb;
+  --teal-600: #0f7c80;
+  --teal-100: #d9f2f1;
+
+  --bg: #f6f3ee;
+  --bg-elev: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --line: #e4dfd6;
+  --line-strong: #cfc8bb;
+  --ink: #16202e;
+  --ink-2: #3c4757;
+  --ink-3: #667085;
+  --on-brand: #ffffff;
+
+  --radius-s: 8px;
+  --radius: 14px;
+  --radius-l: 22px;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .05);
+  --shadow-2: 0 8px 24px -8px rgba(16, 24, 40, .16), 0 2px 6px rgba(16, 24, 40, .05);
+  --shadow-3: 0 24px 60px -18px rgba(11, 36, 71, .35);
+  --focus: 0 0 0 3px rgba(47, 116, 208, .35);
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 140ms;
+  --t: 240ms;
+  --t-slow: 480ms;
+
+  --fs-xs: .75rem;
+  --fs-s: .8125rem;
+  --fs: .9375rem;
+  --fs-m: 1.0625rem;
+  --fs-l: 1.3rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.4rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1420;
+  --bg-elev: #111a28;
+  --surface: #162133;
+  --surface-2: #1c293e;
+  --line: #26344b;
+  --line-strong: #34465f;
+  --ink: #eef2f8;
+  --ink-2: #c3cddb;
+  --ink-3: #8b98ab;
+  --brand-100: #1b2f52;
+  --brand-50: #14233d;
+  --accent-100: #3a2a12;
+  --ok-100: #12342a;
+  --warn-100: #3a2a0c;
+  --danger-100: #3d1820;
+  --violet-100: #261d45;
+  --teal-100: #0e3134;
+  --brand-600: #5b95e6;
+  --brand-700: #7aa9ec;
+  --shadow-2: 0 8px 24px -8px rgba(0, 0, 0, .5);
+  --shadow-3: 0 24px 60px -18px rgba(0, 0, 0, .7);
+}
+
+/* Projector / large-room mode: larger type, stronger contrast */
+:root[data-room="projector"] {
+  font-size: 20px;
+  --ink-3: #4a5466;
+  --line: #d6cfc2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 1ms; --t: 1ms; --t-slow: 1ms; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
